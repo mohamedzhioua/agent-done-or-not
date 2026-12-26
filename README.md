@@ -524,8 +524,8 @@ pick a command that verifies what you claim.
   is all job-as-gate needs — the required status check turns red and blocks merge.
 - A malicious maintainer, or an unreviewed force-push past branch protection.
   Out of scope for a lightweight tool.
-- Hard enforcement on harnesses without a stop hook (Cursor): there the rule is
-  advisory, but every receipt is still recorded for you and CI to audit.
+- Hard enforcement where only the rule file is installed (Cursor): there the
+  rule is advisory, but every receipt is still recorded for you and CI to audit.
 - **Async / fire-and-forget work.** A receipt captures the command's exit state
   at the moment it exits — not background work that finishes later. If the
   real check is asynchronous, use a command that blocks until it's done (poll,
@@ -581,5 +581,5 @@ without running anything (use it in CI / pre-commit).
 ## Credits
 
 Extracted and sharpened from the evidence/verify-gate layer of
-**[zhioua-os](https://github.com/zhioua-os)**, an AI engineering OS for coding
+**zhioua-os** (private), an AI engineering OS for coding
 agents ("replace trust with evidence"). MIT licensed — fork it, ship it.

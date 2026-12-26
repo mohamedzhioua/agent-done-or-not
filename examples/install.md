@@ -86,7 +86,7 @@ Windows.
 
 ## Cursor
 
-Cursor has no hard stop hook, so the rule is the enforcement surface. Copy this
+Only the rule file is installed in Cursor, so the rule is the enforcement surface. Copy this
 repo's `.cursorrules` into your project. The agent will run checks through
 `done-gate.sh`, and every receipt is still recorded in `.agent-proof/` for you
 (and CI) to inspect.
