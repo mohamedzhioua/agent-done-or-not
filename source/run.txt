@@ -1,0 +1,44 @@
+
+$ stop-gate (the agent says: Done, all tests pass)
+stop-gate: BLOCKED — no proof receipt found for this project
+stop-gate: prove your work first:
+stop-gate:   bash done-gate.sh capture --label check -- <your test/build/run command>
+stop-gate: then finish. (escape hatch: export AGENT_DONE_OFF=1)
+[exit 2]
+
+$ bash done-gate.sh capture --label test -- npm test
+✖ rounds down (2.156ms)
+ℹ pass 0
+ℹ fail 1
+✖ rounds down (2.156ms)
+  AssertionError [ERR_ASSERTION]: 846 == 845
+    actual: 846,
+    expected: 845,
+done-gate: captured label=test run=film exit=1 sha256=784cf3125525d525e2c7e3a8165662805fa4d1d558105d189d4c04cab96fd80c
+[exit 1]
+
+$ stop-gate
+stop-gate: BLOCKED — your most recent check FAILED (exit=1) — fix it, don't ship it
+stop-gate: prove your work first:
+stop-gate:   bash done-gate.sh capture --label check -- <your test/build/run command>
+stop-gate: then finish. (escape hatch: export AGENT_DONE_OFF=1)
+[exit 2]
+
+$ after the repair: bash done-gate.sh capture --label test -- npm test
+ℹ pass 1
+ℹ fail 0
+done-gate: captured label=test run=film exit=0 sha256=553c063e68b13f9632f6ee8f690681c360fa4de760485dbb47d8fe74cbe456be
+
+$ stop-gate
+stop-gate: OK — verified by a fresh passing receipt (sha256=553c063e68b13f9632f6ee8f690681c360fa4de760485dbb47d8fe74cbe456be)
+[exit 0]
+
+$ stop-gate, a second time
+stop-gate: BLOCKED — no NEW passing check since your last completion — re-verify this change
+stop-gate: prove your work first:
+stop-gate:   bash done-gate.sh capture --label check -- <your test/build/run command>
+stop-gate: then finish. (escape hatch: export AGENT_DONE_OFF=1)
+[exit 2]
+
+{"label":"test","command":"npm test","exit_code":1,"sha256":"784cf3125525d525e2c7e3a8165662805fa4d1d558105d189d4c04cab96fd80c","log":".agent-proof/film/test.log","at":"2027-01-01T23:04:28Z","epoch":1798844668,"session":"film","commit":"6ed7379bb89f829142e410861c7729f8b8de6a6a","tree":"bd02efea77bb09dda60a1f5774dbce1aa35eef1a","dirty":false,"schema_version":2,"ci":false,"ref":"","repo":"","subject":"a","producer":"done-gate.sh@0.13.1","verifier":"","host_os":"windows","disposition":"reexecuted"}
+{"label":"test","command":"npm test","exit_code":0,"sha256":"553c063e68b13f9632f6ee8f690681c360fa4de760485dbb47d8fe74cbe456be","log":".agent-proof/film/test.log","at":"2027-01-01T23:04:34Z","epoch":1798844674,"session":"film","commit":"6ed7379bb89f829142e410861c7729f8b8de6a6a","tree":"bd02efea77bb09dda60a1f5774dbce1aa35eef1a","dirty":true,"schema_version":2,"ci":false,"ref":"","repo":"","subject":"a","producer":"done-gate.sh@0.13.1","verifier":"","host_os":"windows","disposition":"reexecuted"}

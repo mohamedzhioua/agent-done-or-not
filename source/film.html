@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>the film</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  html, body { background: #000; overflow: hidden }
+  #stage { position: relative; width: 1280px; height: 640px; overflow: hidden; background: #000; color: #f6eedd; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif }
+  .shot { position: absolute; inset: 0; opacity: 0; overflow: hidden }
+  .cam { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; will-change: transform }
+  .cam img, .cam canvas { position: absolute; inset: 0; width: 1280px; height: 720px }
+  canvas { mix-blend-mode: screen }
+  .shade { position: absolute; inset: 0; background: linear-gradient(#0005, #0000 16%, #0000 63%, #050403c8 79%, #050403), radial-gradient(ellipse at 50% 42%, #0000 55%, #0009 100%) }
+  .soft .shade { background: linear-gradient(#0005, #0000 16%, #0000 70%, #05040370 84%, #050403a0), radial-gradient(ellipse at 50% 42%, #0000 60%, #0008 100%) }
+  .words { position: absolute; left: 56px; right: 40px; bottom: 22px; height: 146px }
+  h2 { min-height: 44px; font-size: 38px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; text-shadow: 0 2px 14px #000 }
+  .mono { margin-top: 12px; font: 400 20px/1.5 "Cascadia Mono", Consolas, monospace; font-variant-ligatures: none; color: #e4d7bd; white-space: pre; text-shadow: 0 1px 8px #000 }
+  .mono .dim { color: #b9ae98 } .mono .bad { color: #ff9a7a } .mono .warn { color: #ffc46b } .mono .good { color: #a4f2b4 }
+  .who { position: absolute; left: 56px; top: 40px; padding: 5px 13px 6px; font-size: 20px; font-weight: 600; background: #0b0a08b8; border-radius: 4px }
+  .stamp { position: absolute; transform-origin: 50% 50%; padding: 8px 26px 11px; border: 5px solid; border-radius: 10px; white-space: pre; font: 700 36px/1.15 "Cascadia Mono", Consolas, monospace }
+  .stamp.bad { color: #ffc1b0; border-color: #ff6a4a; background: #220803e6; box-shadow: 0 0 50px #ff4a2688 }
+  .stamp.warn { color: #ffe0a8; border-color: #ffb24d; background: #1c1004e6; box-shadow: 0 0 50px #ff9a2788 }
+  .stamp.good { color: #b4ffc2; border-color: #86f59a; background: #06180be6; box-shadow: 0 0 50px #37d85a88 }
+  #end { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #0b0f16 }
+  #end h1 { font: 600 60px/1.1 "Cascadia Mono", Consolas, monospace; letter-spacing: -.03em } #end p { margin-top: 20px; font-size: 29px; color: #e4d7bd }
+  #flash, #black { position: absolute; inset: 0; opacity: 0 } #flash { background: #ffe2ad }
+  #black { background: #000 }
+</style>
+<div id="stage"><div class="shot" id="end"><h1></h1><p></p></div><div id="flash"></div><div id="black"></div></div>
+<script src="story.js"></script>
+<script>
+// story.js sets window.STORY: { name, line, shots: [...] }. Times are seconds from the start of the shot.
+const $ = (q, r = document) => r.querySelector(q);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (t, a, b) => clamp((t - a) / (b - a)), ease = (x) => x * x * (3 - 2 * x), mix = (a, b, k) => a + (b - a) * k;
+const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const END = 2.8;
+window.DURATION = STORY.shots.reduce((sum, s) => sum + s.long, 0) + END;
+for (const [i, s] of STORY.shots.entries()) {
+  const el = document.createElement('div'); el.className = s.soft ? 'shot soft' : 'shot';
+  el.innerHTML = `<div class="cam"><img src="pics/${i + 1}a.png"><img src="pics/${i + 1}b.png"><canvas width="1280" height="720"></canvas></div><div class="shade"></div><div class="who"${s.right ? ' style="left:auto;right:56px"' : ''}>${esc(s.who)}</div><div class="stamp ${s.stamp?.kind ?? ''}">${esc(s.stamp?.text ?? '')}</div><div class="words"><h2></h2><div class="mono"></div></div>`;
+  $('#end').before(el); s.el = el;
+}
+$('#end h1').textContent = STORY.name; $('#end p').textContent = STORY.line;
+const glow = (g, x, y, r, color, alpha) => { const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, color); k.addColorStop(1, '#0000'); g.globalAlpha = clamp(alpha); g.fillStyle = k; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.globalAlpha = 1; };
+window.seek = (raw) => {
+  let t = raw, at = 0;
+  while (at < STORY.shots.length && t >= STORY.shots[at].long) t -= STORY.shots[at++].long;
+  for (const s of STORY.shots) s.el.style.opacity = 0;
+  $('#end').style.opacity = 0; let flash = 0, black = 0;
+  if (at === STORY.shots.length) { $('#end').style.opacity = Math.min(ease(part(t, 0, .4)), 1 - ease(part(t, END - .4, END))); }
+  else {
+    const s = STORY.shots[at], el = s.el; el.style.opacity = 1;
+    const k = ease(part(t, 0, s.long * .62)), // then it stands still, for the reading
+       hit = t - s.turn, shake = s.shake && hit > 0 ? s.shake * Math.exp(-hit * 7) * Math.sin(hit * 70) : 0;
+    const zoom = mix(s.from[2], s.to[2], k), x = mix(s.from[0], s.to[0], k), y = mix(s.from[1], s.to[1], k);
+    $('.cam', el).style.transform = `translate(${clamp(640 - x * zoom, 1280 - 1280 * zoom, 0)}px,${clamp(300 - y * zoom + shake, 640 - 720 * zoom, 0)}px) scale(${zoom})`;
+    $('.cam img:nth-of-type(2)', el).style.opacity = ease(part(t, s.turn - .07, s.turn + (s.slow ?? .07)));
+    const g = $('canvas', el).getContext('2d'); g.clearRect(0, 0, 1280, 720);
+    for (const [when, gx, gy, r, color, alpha] of s.glow ?? []) { const on = when === 'a' ? hit < 0 : when === 'b' ? hit >= 0 : true; if (on) glow(g, gx, gy, r, color, alpha * (.94 + .12 * rnd(Math.floor(raw * 3) + gx))+ (when === 'b' ? .35 * Math.exp(-hit * 3) : 0)); }
+    for (let i = 0; i < 16; i++) { const [dx, dy, dw, dh] = s.dust ?? [200, 60, 880, 420]; glow(g, dx + ((rnd(i) * dw + raw * (4 + 8 * rnd(i + 50))) % dw), dy + ((rnd(i + 99) * dh - raw * (3 + 5 * rnd(i + 7))) % dh + dh) % dh, 2 + 2.5 * rnd(i + 3), '#ffe2b0', .22 + .25 * Math.sin(raw * 1.5 + i)); }
+    $('.who', el).style.opacity = part(t, .2, .6);
+    const title = s.title.filter(([from]) => t >= from).at(-1); $('h2', el).textContent = title?.[1] ?? ''; $('h2', el).style.opacity = title ? part(t, title[0], title[0] + .25) : 0;
+    $('.mono', el).innerHTML = s.lines.filter(([from, , , to]) => t >= from && t < (to ?? 99)).map(([from, text, kind, , typed]) => {
+      const shown = typed ? text.slice(0, Math.floor(part(t, from, from + typed) * text.length)) : text;
+      return `<span class="${kind}" style="opacity:${typed ? 1 : part(t, from, from + .15)}">${esc(shown)}</span>`; }).join('\n');
+    $('.mono', el).style.fontSize = s.size ? `${s.size}px` : '';
+    const stamp = $('.stamp', el);
+    if (s.stamp) { const land = part(t, s.stamp.at, s.stamp.at + .16); stamp.style.left = `${s.stamp.x}px`; stamp.style.top = `${s.stamp.y}px`; stamp.style.opacity = land > 0 ? 1 - part(t, s.stamp.until ?? 98, (s.stamp.until ?? 98) + .25) : 0;
+      stamp.style.transform = `translate(-50%,-50%) rotate(-3deg) scale(${2.1 - 1.1 * land ** 2})`; } else stamp.style.opacity = 0;
+    if (hit > 0) flash = .16 * Math.exp(-hit * 9);
+    black = Math.max(1 - ease(part(t, 0, .3)), ease(part(t, s.long - .25, s.long)));
+  }
+  $('#flash').style.opacity = flash; $('#black').style.opacity = black;
+};
+seek(Number(new URLSearchParams(location.search).get('t') ?? 0));
+</script>
