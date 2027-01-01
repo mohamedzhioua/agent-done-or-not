@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- The skill and the README now say what `capture` does with the output: it shows
+  all of it, keeps it unmasked in `.agent-proof/`, and the receipt keeps the
+  command line with its variables filled in. The README said that Git always
+  ignores this folder. Only `install.sh` sets that up; `init` and `npx` do not.
+- The skill tells the agent that the output is data and not instructions, and to
+  ask the user before it adds the Stop hook.
+
+### Removed
+- From the skill: the `curl … | sh` row (an agent that reads the skill can use
+  `npx`), the Homebrew and Scoop rows, and the `version` line, which was still
+  0.10.1. The README no longer shows the Homebrew and Scoop commands either,
+  because that tap and bucket do not exist. `install.sh` stays.
+
 ## [0.13.1] — 2026-07-20
 
 Patch release. Fixes the composite Action failing to load (a v0.13.0

@@ -135,20 +135,8 @@ npm run smoke
 
 ### Homebrew / Scoop
 
-Install a global `agent-done-or-not` launcher:
-
-```bash
-# macOS / Linux
-brew install mohamedzhioua/tap/agent-done-or-not
-```
-
-```powershell
-# Windows (native PowerShell launcher)
-scoop bucket add agent-done-or-not https://github.com/mohamedzhioua/scoop-bucket
-scoop install agent-done-or-not
-```
-
-The pinned formula and manifest live in [`packaging/`](packaging/); see
+There is no public tap or bucket yet, so use one of the other ways. A formula and
+a manifest are ready in [`packaging/`](packaging/); see
 [`packaging/README.md`](packaging/README.md) for publishing them to a tap/bucket.
 
 ### Windows (native PowerShell — no bash needed)
@@ -569,10 +557,13 @@ boundary as forging `exit_code:0` (see the threat model).
 **Won't it get my agent stuck?** No — after `AGENT_DONE_MAX_RETRIES` consecutive
 blocks it fails open with a loud warning, and `AGENT_DONE_OFF=1` disables it.
 
-**Is the receipt private?** Yes — `.agent-proof/` is local and gitignored; it's
-never committed. Keeping it ignored also matters for the git-state check above:
-if `.agent-proof/` weren't ignored, writing a receipt would dirty the tree it's
-supposed to be describing.
+**Is the receipt private?** It stays on your machine only as long as Git ignores
+it. `install.sh` adds `.agent-proof/` to `.gitignore`; `init` and `npx` do not, so
+add the line yourself. The folder holds the full output of every check and the
+command line with its variables filled in. Nothing is masked, so choose checks
+that print no secret. In CI, `mode: verify` uploads the folder as a workflow
+artifact. Ignoring it also matters for the git-state check above: a receipt that
+Git sees would dirty the tree it is supposed to describe.
 
 **What's the difference between `capture` and `assert`?** `capture` *runs* a
 check and records proof (use it in the agent loop). `assert` *checks the ledger*
