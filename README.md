@@ -2,11 +2,11 @@
 
 [![Works with Claude Code · Cursor · Codex](https://img.shields.io/badge/works_with-Claude_Code_·_Cursor_·_Codex-black?style=for-the-badge&logo=anthropic&logoColor=white)](#install-60-seconds)
 [![GitHub stars](https://img.shields.io/github/stars/mohamedzhioua/agent-done-or-not?style=for-the-badge&logo=github&color=black)](https://github.com/mohamedzhioua/agent-done-or-not/stargazers)
-[![Agent Skill](https://img.shields.io/badge/agent_skill-done--or--not-black?style=for-the-badge)](https://skills.sh/mohamedzhioua/agent-done-or-not)
 
 [![CI](https://github.com/mohamedzhioua/agent-done-or-not/actions/workflows/test.yml/badge.svg)](https://github.com/mohamedzhioua/agent-done-or-not/actions/workflows/test.yml)
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Agent_Done_Or_Not-2ea44f?logo=github)](https://github.com/marketplace/actions/agent-done-or-not)
 [![npm](https://img.shields.io/npm/v/agent-done-or-not?logo=npm)](https://www.npmjs.com/package/agent-done-or-not)
+[![skills.sh](https://skills.sh/b/mohamedzhioua/agent-done-or-not)](https://www.skills.sh/mohamedzhioua)
 [![Release](https://img.shields.io/github/v/tag/mohamedzhioua/agent-done-or-not?label=release)](https://github.com/mohamedzhioua/agent-done-or-not/releases)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -25,6 +25,13 @@ stop-gate: BLOCKED — your most recent check FAILED (exit=1) — fix it, don't 
 
 That's the whole point: **"it works" stops being a confidence claim and becomes
 a receipt.**
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mohamedzhioua/agent-done-or-not/media/scene.jpg">
+  <img alt="A short film on a harbour quay at night. A tall cream robot with a crate cheers in front of a closed gate: done. The red gatekeeper shows its palm, and the lamp turns red. In the workshop the robot runs the check, and a tooth of the gear breaks: failed. It repairs the gear, and the machine prints a receipt with a green seal. At sunrise the gatekeeper punches the receipt and opens the gate." src="https://raw.githubusercontent.com/mohamedzhioua/agent-done-or-not/media/scene.webp" width="100%">
+</picture>
+
+<sub>The pictures are made with AI. The commands and the output are from [one real run](https://github.com/mohamedzhioua/agent-done-or-not/blob/media/source/run.txt) in a small test project: no receipt, a failed check, the repair, a passing check, and the next "done" that needs a new one. With the Stop hook in Claude Code, this happens at the end of every turn.</sub>
 
 ▶ Watch the terminal cast: [`docs/demo.cast`](docs/demo.cast) — play locally with
 `asciinema play docs/demo.cast`.
